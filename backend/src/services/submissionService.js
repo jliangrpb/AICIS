@@ -1,4 +1,3 @@
-
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const { randomUUID } = require("node:crypto");
@@ -10,7 +9,7 @@ let writeQueue = Promise.resolve();
 
 function queueWrite(operation) {
   const result = writeQueue.then(operation);
-  writeQueue = result.catch(() => {});
+  writeQueue = result.catch(() => { });
   return result;
 }
 
@@ -153,9 +152,154 @@ async function updateSubmission(id, updates) {
   });
 }
 
+// Record a communication attempt before sending an email
+async function createCommunicationAttempt(id, communication) {
+  return queueWrite(async () => {
+    const submissions = await getSubmissions();
+
+    const index = submissions.findIndex(
+      (submission) => submission.id === id
+    );
+
+    if (index === -1) {
+      return null;
+    }
+
+    const submission = submissions[index];
+
+    // Prevent duplicate communication requests
+    const existingCommunication =
+      submission.communicationHistory.find(
+        (entry) => entry.id === communication.id
+      );
+
+    if (existingCommunication) {
+      return {
+        submission,
+        communication: existingCommunication,
+        duplicate: true,
+      };
+    }
+
+    // Prevent overlapping or unresolved follow-up attempts
+    const unresolvedCommunication =
+      submission.communicationHistory.find(
+        (entry) =>
+          entry.status === "Pending" ||
+          entry.status === "Unknown"
+      );
+
+    if (unresolvedCommunication) {
+      return {
+        submission,
+        communication: unresolvedCommunication,
+        blocked: true,
+      };
+    }
+
+    const newCommunication = {
+      ...communication,
+      status: "Pending",
+      createdAt: new Date().toISOString(),
+    };
+
+    const updatedSubmission = {
+      ...submission,
+      updatedAt: new Date().toISOString(),
+      communicationHistory: [
+        ...submission.communicationHistory,
+        newCommunication,
+      ],
+    };
+
+    submissions[index] = updatedSubmission;
+
+    await writeSubmissions(submissions);
+
+    return {
+      submission: updatedSubmission,
+      communication: newCommunication,
+      duplicate: false,
+    };
+  });
+}
+
+// Record the outcome of an existing communication attempt
+async function completeCommunicationAttempt(
+  id,
+  communicationId,
+  updates,
+  markContacted = false
+) {
+  return queueWrite(async () => {
+    const submissions = await getSubmissions();
+
+    const index = submissions.findIndex(
+      (submission) => submission.id === id
+    );
+
+    if (index === -1) {
+      return null;
+    }
+
+    const submission = submissions[index];
+
+    const communicationIndex =
+      submission.communicationHistory.findIndex(
+        (entry) => entry.id === communicationId
+      );
+
+    if (communicationIndex === -1) {
+      return null;
+    }
+
+    const communicationHistory = [
+      ...submission.communicationHistory,
+    ];
+
+    const existingCommunication =
+      communicationHistory[communicationIndex];
+
+    // Preserve completed communication records
+    if (existingCommunication.status !== "Pending") {
+      return submission;
+    }
+
+    communicationHistory[communicationIndex] = {
+      ...existingCommunication,
+      ...updates,
+      id: existingCommunication.id,
+      updatedAt: new Date().toISOString(),
+    };
+
+    // Update inquiry status only after successful sending
+    const status =
+      updates.status === "Sent" &&
+        markContacted &&
+        submission.status !== "Closed"
+        ? "Contacted"
+        : submission.status;
+
+    const updatedSubmission = {
+      ...submission,
+      status,
+      communicationHistory,
+      updatedAt: new Date().toISOString(),
+    };
+
+    submissions[index] = updatedSubmission;
+
+    await writeSubmissions(submissions);
+
+    return updatedSubmission;
+  });
+}
+
 module.exports = {
   getSubmissions,
   getSubmissionById,
   saveSubmission,
   updateSubmission,
+  createCommunicationAttempt,
+  completeCommunicationAttempt,
 };

@@ -1,7 +1,7 @@
 const { Resend } = require("resend");
 
 // Send an email through the Resend API
-async function sendEmail({ to, subject, text }) {
+async function sendEmail({ to, subject, text, requestId }) {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;
   const testMode = process.env.EMAIL_TEST_MODE !== "false";
@@ -23,12 +23,17 @@ async function sendEmail({ to, subject, text }) {
   const resend = new Resend(apiKey);
 
   // Send the email to the designated recipient
-  const { data, error } = await resend.emails.send({
-    from,
-    to: [recipient],
-    subject: testMode ? `[TEST] ${subject}` : subject,
-    text,
-  });
+  const { data, error } = await resend.emails.send(
+    {
+      from,
+      to: [recipient],
+      subject: testMode ? `[TEST] ${subject}` : subject,
+      text,
+    },
+    requestId
+      ? { idempotencyKey: `aicis-follow-up-${requestId}` }
+      : undefined
+  );
 
   // Handle email provider errors
   if (error) {
@@ -39,7 +44,13 @@ async function sendEmail({ to, subject, text }) {
     throw new Error("Email provider did not return a message ID.");
   }
 
-  return data;
+  return {
+    ...data,
+    intendedRecipient: to,
+    actualRecipient: recipient,
+    testMode,
+    acceptedAt: new Date().toISOString(),
+  };;
 }
 
 // Send a confirmation email to the client
@@ -52,10 +63,10 @@ async function sendClientConfirmation(submission) {
     "Thank you for reaching out to Deltamine.",
     "",
     "We have successfully received your inquiry regarding " +
-      `${submission.service}.`,
+    `${submission.service}.`,
     "",
     "A member of our practice team will review your request " +
-      "and follow up with you regarding the next steps.",
+    "and follow up with you regarding the next steps.",
     "",
     `Submission reference: ${submission.id}`,
     "",
@@ -96,7 +107,7 @@ async function sendPracticeLeadNotification(submission) {
     "",
     "RECOMMENDED NEXT STEP",
     analysis?.recommendedNextStep ||
-      "Manually review the client inquiry.",
+    "Manually review the client inquiry.",
     "",
     "SUBMISSION DETAILS",
     `Reference: ${submission.id}`,
@@ -113,11 +124,18 @@ async function sendPracticeLeadNotification(submission) {
 }
 
 // Send a manually composed follow-up email to the client
-async function sendClientFollowUp(submission, subject, message) {
+// Send a manually composed follow-up email to the client
+async function sendClientFollowUp(
+  submission,
+  subject,
+  message,
+  requestId
+) {
   return sendEmail({
     to: submission.email,
     subject,
     text: message,
+    requestId,
   });
 }
 

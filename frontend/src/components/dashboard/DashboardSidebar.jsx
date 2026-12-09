@@ -1,7 +1,17 @@
 import { NavLink } from "react-router-dom";
+import useDashboardOperation from "../../context/useDashboardOperation";
 
 // Display navigation links for the Practice Lead workspace
 function DashboardSidebar() {
+    // Access shared dashboard operation state
+    const { isOperationActive } = useDashboardOperation();
+
+    // Prevent sidebar navigation during active operations
+    function handleNavigation(event) {
+        if (isOperationActive) {
+            event.preventDefault();
+        }
+    }
     return (
         <aside className="dashboard-sidebar">
             <p className="dashboard-sidebar-label">WORKSPACE</p>
@@ -13,6 +23,9 @@ function DashboardSidebar() {
                     className={({ isActive }) =>
                         `dashboard-nav-link ${isActive ? "active" : ""}`
                     }
+                    aria-disabled={isOperationActive}
+                    tabIndex={isOperationActive ? -1 : undefined}
+                    onClick={handleNavigation}
                 >
                     Overview
                 </NavLink>
@@ -22,6 +35,9 @@ function DashboardSidebar() {
                     className={({ isActive }) =>
                         `dashboard-nav-link ${isActive ? "active" : ""}`
                     }
+                    aria-disabled={isOperationActive}
+                    tabIndex={isOperationActive ? -1 : undefined}
+                    onClick={handleNavigation}
                 >
                     Intake Requests
                 </NavLink>
@@ -31,6 +47,9 @@ function DashboardSidebar() {
                     className={({ isActive }) =>
                         `dashboard-nav-link ${isActive ? "active" : ""}`
                     }
+                    aria-disabled={isOperationActive}
+                    tabIndex={isOperationActive ? -1 : undefined}
+                    onClick={handleNavigation}
                 >
                     Communications
                 </NavLink>

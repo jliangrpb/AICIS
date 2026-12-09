@@ -2,9 +2,16 @@ import { useState } from "react";
 import { updateSubmissionStatus } from "../../services/submissionApi";
 import EmailComposer from "./EmailComposer";
 import CommunicationHistory from "./CommunicationHistory";
+import useDashboardOperation from "../../context/useDashboardOperation";
 
 // Display individual submission details and manage inquiry status
 function SubmissionDetails({ submission, onUpdate, onClose }) {
+    // Access shared dashboard operation controls
+    const {
+        isOperationActive,
+        startOperation,
+        finishOperation,
+    } = useDashboardOperation();
     const [status, setStatus] = useState(submission.status);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
@@ -29,24 +36,47 @@ function SubmissionDetails({ submission, onUpdate, onClose }) {
                 communication.status === "Unknown"
         ) || false;
 
-    // Save the updated submission status
+
+    // Update the current submission status
     async function handleStatusUpdate() {
+        if (
+            saving ||
+            showComposer ||
+            isOperationActive ||
+            status === submission.status
+        ) {
+            return;
+        }
+
+        // Acquire the shared operation lock
+        const operationId = startOperation(
+            "status",
+            "Updating submission status..."
+        );
+
+        if (!operationId) {
+            return;
+        }
+
         setSaving(true);
         setError("");
         setSuccess("");
 
         try {
-            const updatedSubmission = await updateSubmissionStatus(
-                submission.id,
-                status
-            );
+            const updatedSubmission =
+                await updateSubmissionStatus(
+                    submission.id,
+                    status
+                );
 
             onUpdate(updatedSubmission);
+            setStatus(updatedSubmission.status);
             setSuccess("Submission status updated successfully.");
         } catch (err) {
             setError(err.message);
         } finally {
             setSaving(false);
+            finishOperation(operationId);
         }
     }
 
@@ -74,7 +104,7 @@ function SubmissionDetails({ submission, onUpdate, onClose }) {
                 <button
                     className="dashboard-secondary-button"
                     onClick={onClose}
-                    disabled={saving}
+                    disabled={isOperationActive}
                 >
                     Close
                 </button>
@@ -212,7 +242,7 @@ function SubmissionDetails({ submission, onUpdate, onClose }) {
                                         setShowComposer(true);
                                         setSuccess("");
                                     }}
-                                    disabled={saving}
+                                    disabled={saving || isOperationActive}
                                 >
                                     Email Client
                                 </button>
@@ -251,7 +281,11 @@ function SubmissionDetails({ submission, onUpdate, onClose }) {
                         id="submission-status"
                         className="dashboard-field"
                         value={status}
-                        disabled={saving || showComposer}
+                        disabled={
+                            saving ||
+                            showComposer ||
+                            isOperationActive
+                        }
                         onChange={(event) => {
                             setStatus(event.target.value);
                             setSuccess("");
@@ -271,6 +305,7 @@ function SubmissionDetails({ submission, onUpdate, onClose }) {
                         disabled={
                             saving ||
                             showComposer ||
+                            isOperationActive ||
                             status === submission.status
                         }
                     >

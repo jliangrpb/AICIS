@@ -1207,3 +1207,87 @@
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
+
+/* Active dashboard operation banner */
+.dashboard-operation-banner {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 24px;
+    border-bottom: 1px solid #bfdbfe;
+    background: #eff6ff;
+    color: #1e40af;
+}
+
+.dashboard-operation-content {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.dashboard-operation-content strong {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.dashboard-operation-content p {
+    color: #475569;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* Active operation loading indicator */
+.dashboard-operation-spinner {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    box-sizing: border-box;
+    border: 2px solid #bfdbfe;
+    border-top-color: #2563eb;
+    border-radius: 50%;
+    animation: dashboard-operation-spin 0.8s linear infinite;
+}
+
+@keyframes dashboard-operation-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    .dashboard-operation-spinner {
+        animation: none;
+    }
+}
+
+/* Responsive operation banner */
+@media (max-width: 600px) {
+    .dashboard-operation-banner {
+        padding: 12px 16px;
+    }
+}
+
+/* Disabled dashboard navigation during active operations */
+.dashboard a[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Prevent hover effects on disabled navigation links */
+.dashboard a[aria-disabled="true"]:hover {
+    text-decoration: none;
+}
+
+/* Disabled dashboard action buttons */
+.dashboard button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* Disabled dashboard search and filter controls */
+.dashboard input:disabled,
+.dashboard select:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}

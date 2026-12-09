@@ -4,11 +4,14 @@ import {
     getSubmissions,
     getSubmissionById,
 } from "../services/submissionApi";
-
 import SubmissionDetails from "../components/dashboard/SubmissionDetails";
+import useDashboardOperation from "../context/useDashboardOperation";
 
 // Display and manage client intake submissions
 function DashboardSubmissions() {
+    // Access shared dashboard operation state
+    const { isOperationActive } = useDashboardOperation();
+
     // Retrieve the requested submission from the URL
     const [searchParams, setSearchParams] = useSearchParams();
 
@@ -146,6 +149,10 @@ function DashboardSubmissions() {
 
     // Close the selected submission details
     function handleCloseDetails() {
+        if (isOperationActive) {
+            return;
+        }
+
         setSelectedSubmission(null);
         setDetailsLoading(false);
         setDetailsError("");
@@ -154,6 +161,10 @@ function DashboardSubmissions() {
 
     // Refresh the submission list and selected details
     function handleRefresh() {
+        if (isOperationActive) {
+            return;
+        }
+
         setRefreshKey((previous) => previous + 1);
     }
 
@@ -191,6 +202,7 @@ function DashboardSubmissions() {
                         type="search"
                         placeholder="Search client, company, email or service..."
                         value={search}
+                        disabled={isOperationActive}
                         onChange={(event) => setSearch(event.target.value)}
                     />
                 </div>
@@ -210,6 +222,7 @@ function DashboardSubmissions() {
                         onChange={(event) =>
                             setPriorityFilter(event.target.value)
                         }
+                        disabled={isOperationActive}
                     >
                         <option value="All">All Priorities</option>
                         <option value="High">High</option>
@@ -234,6 +247,7 @@ function DashboardSubmissions() {
                         onChange={(event) =>
                             setStatusFilter(event.target.value)
                         }
+                        disabled={isOperationActive}
                     >
                         <option value="All">All Statuses</option>
                         <option value="New">New</option>
@@ -246,6 +260,7 @@ function DashboardSubmissions() {
                 <button
                     className="dashboard-secondary-button"
                     onClick={handleClearFilters}
+                    disabled={isOperationActive}
                 >
                     Clear Filters
                 </button>
@@ -271,7 +286,7 @@ function DashboardSubmissions() {
                         <button
                             className="dashboard-secondary-button"
                             onClick={handleRefresh}
-                            disabled={loading}
+                            disabled={isOperationActive}
                         >
                             {loading ? "Refreshing..." : "Refresh"}
                         </button>
@@ -290,6 +305,7 @@ function DashboardSubmissions() {
                             <button
                                 className="dashboard-primary-button"
                                 onClick={handleRefresh}
+                                disabled={isOperationActive}
                             >
                                 Try Again
                             </button>
@@ -374,11 +390,14 @@ function DashboardSubmissions() {
                                                 <button
                                                     className="dashboard-view-button"
                                                     onClick={() => {
-                                                        setSearchParams({
-                                                            submission: submission.id,
-                                                        });
+                                                        if (isOperationActive) {
+                                                            return;
+                                                        }
+
+                                                        setSearchParams({ submission: submission.id });
                                                     }}
                                                     aria-label={`View details for ${submission.name}`}
+                                                    disabled={isOperationActive}
                                                 >
                                                     View
                                                 </button>
@@ -409,6 +428,7 @@ function DashboardSubmissions() {
                                     <button
                                         className="dashboard-primary-button"
                                         onClick={handleRefresh}
+                                        disabled={isOperationActive}
                                     >
                                         Try Again
                                     </button>

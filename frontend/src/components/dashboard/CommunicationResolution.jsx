@@ -1,6 +1,6 @@
-
 import { useRef, useState } from "react";
 import { resolveCommunication } from "../../services/submissionApi";
+import useDashboardOperation from "../../context/useDashboardOperation";
 
 // Display and manage manual communication reconciliation
 function CommunicationResolution({
@@ -8,6 +8,13 @@ function CommunicationResolution({
     communication,
     onUpdate,
 }) {
+    // Access shared dashboard operation controls
+    const {
+        isOperationActive,
+        startOperation,
+        finishOperation,
+    } = useDashboardOperation();
+
     const [showForm, setShowForm] = useState(false);
     const [resolutionStatus, setResolutionStatus] = useState("");
     const [resolutionNote, setResolutionNote] = useState("");
@@ -23,11 +30,26 @@ function CommunicationResolution({
         resolutionNote.trim().length <= 2000 &&
         verified;
 
+
     // Submit the verified communication resolution
     async function handleResolution(event) {
         event.preventDefault();
 
-        if (savingRef.current || !validResolution) {
+        if (
+            savingRef.current ||
+            !validResolution ||
+            isOperationActive
+        ) {
+            return;
+        }
+
+        // Acquire the shared operation lock
+        const operationId = startOperation(
+            "reconciliation",
+            "Resolving communication..."
+        );
+
+        if (!operationId) {
             return;
         }
 
@@ -54,6 +76,7 @@ function CommunicationResolution({
         } finally {
             savingRef.current = false;
             setSaving(false);
+            finishOperation(operationId);
         }
     }
 
@@ -73,6 +96,7 @@ function CommunicationResolution({
                     type="button"
                     className="dashboard-secondary-button"
                     onClick={() => setShowForm(true)}
+                    disabled={isOperationActive}
                 >
                     Resolve Communication
                 </button>
@@ -196,7 +220,11 @@ function CommunicationResolution({
                         <button
                             type="submit"
                             className="dashboard-primary-button"
-                            disabled={saving || !validResolution}
+                            disabled={
+                                saving ||
+                                !validResolution ||
+                                isOperationActive
+                            }
                         >
                             {saving
                                 ? "Resolving..."

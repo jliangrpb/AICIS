@@ -51,3 +51,18 @@ export async function sendFollowUpEmail(id, emailData) {
     body: JSON.stringify(emailData),
   });
 }
+
+// Resolve an uncertain client communication
+export async function resolveCommunication(
+    submissionId,
+    communicationId,
+    resolutionData
+) {
+    return request(
+        `/submissions/${submissionId}/communications/${communicationId}/resolve`,
+        {
+            method: "PATCH",
+            body: JSON.stringify(resolutionData),
+        }
+    );
+}

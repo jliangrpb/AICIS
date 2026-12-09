@@ -58,6 +58,14 @@ function SubmissionDetails({ submission, onUpdate, onClose }) {
         setSuccess("Follow-up test email accepted successfully.");
     }
 
+    // Synchronize submission data after resolving a communication
+    function handleCommunicationResolution(updatedSubmission) {
+        onUpdate(updatedSubmission);
+        setStatus(updatedSubmission.status);
+        setError("");
+        setSuccess("Communication resolved successfully.");
+    }
+
     return (
         <section className="dashboard-panel dashboard-details">
             <div className="dashboard-panel-heading">
@@ -191,6 +199,8 @@ function SubmissionDetails({ submission, onUpdate, onClose }) {
                         <p className="dashboard-communication-warning">
                             An unresolved email attempt requires manual
                             review before another email can be sent.
+                            Review the Communication History section below
+                            to determine whether the attempt can be resolved.
                         </p>
                     ) : (
                         <>
@@ -222,6 +232,8 @@ function SubmissionDetails({ submission, onUpdate, onClose }) {
                 {/* Recorded client follow-up communications */}
                 <CommunicationHistory
                     communications={submission.communicationHistory || []}
+                    submissionId={submission.id}
+                    onUpdate={handleCommunicationResolution}
                 />
 
                 {/* Submission status management */}

@@ -215,7 +215,7 @@
 /* Overview statistics */
 .dashboard-statistics {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 18px;
     margin-bottom: 28px;
 }
@@ -1102,4 +1102,108 @@
   .dashboard-communication-stat {
     padding: 16px;
   }
+}
+
+/* Failed communication status */
+.dashboard-communication-status.failed {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.dashboard-communication-stat .communication-stat-failed {
+    color: #b91c1c;
+}
+
+/* Communication reconciliation */
+.dashboard-resolution-container {
+    margin-top: 14px;
+}
+
+.dashboard-resolution-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 12px;
+    padding: 16px;
+    border: 1px solid #dbe5f1;
+    border-radius: 8px;
+    background: #f8fafc;
+}
+
+.dashboard-resolution-form h4 {
+    margin: 0;
+    color: #1e293b;
+    font-size: 15px;
+}
+
+.dashboard-resolution-description {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* Communication outcome selection */
+.dashboard-resolution-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    margin: 0;
+    padding: 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+}
+
+.dashboard-resolution-options legend {
+    padding: 0 6px;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.dashboard-resolution-options input[type="radio"] {
+    accent-color: #3869a8;
+}
+
+/* Communication resolution notes */
+.dashboard-resolution-note {
+    min-height: 100px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+/* Recorded communication resolution */
+.dashboard-resolution-record {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px solid #dbeafe;
+    border-radius: 6px;
+    background: #f8fafc;
+}
+
+.dashboard-resolution-record h5 {
+    margin: 0;
+    color: #334155;
+    font-size: 13px;
+}
+
+.dashboard-resolution-record p {
+    color: #475569;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-resolution-record-note {
+    white-space: pre-wrap;
+}
+
+/* Responsive communication summary cards */
+@media (min-width: 1101px) and (max-width: 1400px) {
+    .dashboard-communication-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 }

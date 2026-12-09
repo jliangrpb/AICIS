@@ -1,10 +1,12 @@
 import { Link } from "react-router-dom";
-
+import CommunicationResolution from "./CommunicationResolution";
 // Display recorded follow-up communications
 function CommunicationHistory({
     communications = [],
     showClient = false,
     showHeading = true,
+    submissionId,
+    onUpdate,
 }) {
     // Display the most recent communications first
     const sortedCommunications = [...communications].sort(
@@ -83,7 +85,9 @@ function CommunicationHistory({
 
                             {communication.status === "Sent" && (
                                 <p className="dashboard-communication-meta">
-                                    Accepted by email provider.
+                                    {communication.resolution
+                                        ? "Provider acceptance manually verified."
+                                        : "Accepted by email provider."}
                                 </p>
                             )}
 
@@ -94,6 +98,61 @@ function CommunicationHistory({
                                         Manual review is required before resending.
                                     </p>
                                 )}
+
+
+                            {/* Manual communication reconciliation */}
+                            {communication.status === "Unknown" &&
+                                submissionId &&
+                                onUpdate && (
+                                    <CommunicationResolution
+                                        submissionId={submissionId}
+                                        communication={communication}
+                                        onUpdate={onUpdate}
+                                    />
+                                )}
+
+                            {/* Confirmed communication failure */}
+                            {communication.status === "Failed" && (
+                                <p className="dashboard-communication-meta">
+                                    Email confirmed not accepted by the provider.
+                                </p>
+                            )}
+
+                            {/* Recorded communication resolution */}
+                            {communication.resolution && (
+                                <div className="dashboard-resolution-record">
+                                    <h5>Manual Resolution</h5>
+
+                                    <p>
+                                        <strong>Previous status:</strong>{" "}
+                                        {communication.resolution.previousStatus}
+                                    </p>
+
+                                    <p>
+                                        <strong>Resolved status:</strong>{" "}
+                                        {communication.resolution.resolvedStatus}
+                                    </p>
+
+                                    <p>
+                                        <strong>Resolved at:</strong>{" "}
+                                        {new Date(
+                                            communication.resolution.resolvedAt
+                                        ).toLocaleString()}
+                                    </p>
+
+                                    {communication.errorMessage && (
+                                        <p>
+                                            <strong>Original error:</strong>{" "}
+                                            {communication.errorMessage}
+                                        </p>
+                                    )}
+
+                                    <p className="dashboard-resolution-record-note">
+                                        <strong>Resolution notes:</strong>{" "}
+                                        {communication.resolution.note}
+                                    </p>
+                                </div>
+                            )}
 
                             {/* Navigate to the associated client submission */}
                             {showClient && communication.submissionId && (

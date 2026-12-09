@@ -295,11 +295,92 @@ async function completeCommunicationAttempt(
   });
 }
 
+// Resolve an uncertain communication attempt after manual review
+async function resolveCommunicationAttempt(
+    id,
+    communicationId,
+    resolutionStatus,
+    resolutionNote
+) {
+    return queueWrite(async () => {
+        const submissions = await getSubmissions();
+
+        const index = submissions.findIndex(
+            (submission) => submission.id === id
+        );
+
+        if (index === -1) {
+            return null;
+        }
+
+        const submission = submissions[index];
+
+        const communicationIndex =
+            submission.communicationHistory.findIndex(
+                (communication) =>
+                    communication.id === communicationId
+            );
+
+        if (communicationIndex === -1) {
+            return null;
+        }
+
+        const existingCommunication =
+            submission.communicationHistory[communicationIndex];
+
+        // Only uncertain communication attempts can be resolved
+        if (existingCommunication.status !== "Unknown") {
+            return {
+                conflict: true,
+                communication: existingCommunication,
+            };
+        }
+
+        const timestamp = new Date().toISOString();
+
+        // Preserve the original communication and failure information
+        const resolvedCommunication = {
+            ...existingCommunication,
+            status: resolutionStatus,
+            resolution: {
+                previousStatus: existingCommunication.status,
+                resolvedStatus: resolutionStatus,
+                note: resolutionNote,
+                resolvedAt: timestamp,
+            },
+            updatedAt: timestamp,
+        };
+
+        const communicationHistory = [
+            ...submission.communicationHistory,
+        ];
+
+        communicationHistory[communicationIndex] =
+            resolvedCommunication;
+
+        const updatedSubmission = {
+            ...submission,
+            communicationHistory,
+            updatedAt: timestamp,
+        };
+
+        submissions[index] = updatedSubmission;
+
+        await writeSubmissions(submissions);
+
+        return {
+            submission: updatedSubmission,
+            communication: resolvedCommunication,
+        };
+    });
+}
+
 module.exports = {
-  getSubmissions,
-  getSubmissionById,
-  saveSubmission,
-  updateSubmission,
-  createCommunicationAttempt,
-  completeCommunicationAttempt,
+    saveSubmission,
+    getSubmissions,
+    getSubmissionById,
+    updateSubmission,
+    createCommunicationAttempt,
+    completeCommunicationAttempt,
+    resolveCommunicationAttempt,
 };

@@ -6,6 +6,7 @@ const {
   updateSubmission,
   createCommunicationAttempt,
   completeCommunicationAttempt,
+  resolveCommunicationAttempt,
 } = require("../services/submissionService");
 
 const {
@@ -382,5 +383,77 @@ router.post("/:id/email", async (req, res) => {
     });
   }
 });
+
+// Resolve an uncertain client communication
+router.patch(
+    "/:id/communications/:communicationId/resolve",
+    async (req, res) => {
+        const { resolutionStatus, resolutionNote } =
+            req.body || {};
+
+        const validResolutionStatuses = ["Sent", "Failed"];
+
+        // Validate the requested resolution status
+        if (!validResolutionStatuses.includes(resolutionStatus)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid communication resolution status.",
+            });
+        }
+
+        // Require a meaningful resolution note
+        if (
+            typeof resolutionNote !== "string" ||
+            !resolutionNote.trim() ||
+            resolutionNote.trim().length > 2000
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "A valid resolution note is required.",
+            });
+        }
+
+        try {
+            const result = await resolveCommunicationAttempt(
+                req.params.id,
+                req.params.communicationId,
+                resolutionStatus,
+                resolutionNote.trim()
+            );
+
+            if (!result) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Submission or communication not found.",
+                });
+            }
+
+            if (result.conflict) {
+                return res.status(409).json({
+                    success: false,
+                    message:
+                        "Only Unknown communications can be resolved.",
+                });
+            }
+
+            return res.status(200).json({
+                success: true,
+                message: "Communication resolved successfully.",
+                submission: result.submission,
+                communication: result.communication,
+            });
+        } catch (error) {
+            console.error(
+                "Failed to resolve communication:",
+                error.message
+            );
+
+            return res.status(500).json({
+                success: false,
+                message: "Unable to resolve the communication.",
+            });
+        }
+    }
+);
 
 module.exports = router;

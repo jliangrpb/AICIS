@@ -1,3 +1,4 @@
+
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const { randomUUID } = require("node:crypto");
@@ -13,9 +14,42 @@ function queueWrite(operation) {
   return result;
 }
 
+// Normalize older submission records for dashboard compatibility
+function normalizeSubmission(submission) {
+  return {
+    ...submission,
+    status: submission.status || "New",
+    updatedAt: submission.updatedAt || submission.submittedAt,
+    triageStatus:
+      submission.triageStatus ||
+      (submission.aiAnalysis ? "Completed" : "Pending"),
+    aiAnalysis: submission.aiAnalysis || null,
+    emailStatus: {
+      clientConfirmation: "Pending",
+      practiceLeadNotification: "Pending",
+      ...submission.emailStatus,
+    },
+    communicationHistory: Array.isArray(
+      submission.communicationHistory
+    )
+      ? submission.communicationHistory
+      : [],
+  };
+}
+
 // Read all saved submissions
 async function getSubmissions() {
-  const fileContent = await fs.readFile(filePath, "utf8");
+  let fileContent;
+
+  try {
+    fileContent = await fs.readFile(filePath, "utf8");
+  } catch (error) {
+    if (error.code === "ENOENT") {
+      return [];
+    }
+
+    throw error;
+  }
 
   const submissions = JSON.parse(fileContent);
 
@@ -23,12 +57,26 @@ async function getSubmissions() {
     throw new Error("Submission storage must contain an array.");
   }
 
-  return submissions;
+  return submissions.map(normalizeSubmission);
+}
+
+// Retrieve an individual submission by ID
+async function getSubmissionById(id) {
+  const submissions = await getSubmissions();
+
+  return (
+    submissions.find((submission) => submission.id === id) ||
+    null
+  );
 }
 
 // Write submissions to local storage
 async function writeSubmissions(submissions) {
   const temporaryPath = `${filePath}.tmp`;
+
+  await fs.mkdir(path.dirname(filePath), {
+    recursive: true,
+  });
 
   await fs.writeFile(
     temporaryPath,
@@ -51,7 +99,9 @@ async function saveSubmission(formData) {
       updatedAt: timestamp,
       ...formData,
       status: "New",
-      triageStatus: formData.aiAnalysis ? "Completed" : "Pending",
+      triageStatus: formData.aiAnalysis
+        ? "Completed"
+        : "Pending",
       aiAnalysis: formData.aiAnalysis || null,
       emailStatus: {
         clientConfirmation: "Pending",
@@ -78,7 +128,7 @@ async function updateSubmission(id, updates) {
     );
 
     if (index === -1) {
-      throw new Error("Submission not found.");
+      return null;
     }
 
     const existingSubmission = submissions[index];
@@ -105,6 +155,7 @@ async function updateSubmission(id, updates) {
 
 module.exports = {
   getSubmissions,
+  getSubmissionById,
   saveSubmission,
   updateSubmission,
 };

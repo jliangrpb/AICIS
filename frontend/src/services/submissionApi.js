@@ -43,3 +43,11 @@ export async function updateSubmissionStatus(id, status) {
 
     return data.submission;
 }
+
+// Send a manually composed follow-up email
+export async function sendFollowUpEmail(id, emailData) {
+  return request(`/submissions/${id}/email`, {
+    method: "POST",
+    body: JSON.stringify(emailData),
+  });
+}

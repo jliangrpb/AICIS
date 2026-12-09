@@ -9,6 +9,11 @@ const {
   analyzeSubmission,
 } = require("../services/aiService");
 
+const {
+  sendClientConfirmation,
+  sendPracticeLeadNotification,
+} = require("../services/emailService");
+
 const router = express.Router();
 
 router.post("/", async (req, res) => {
@@ -72,6 +77,28 @@ router.post("/", async (req, res) => {
     });
   }
 
+  // Send the client confirmation email
+  let clientConfirmationStatus;
+
+  try {
+    await sendClientConfirmation(submission);
+    clientConfirmationStatus = "Sent";
+  } catch (error) {
+    console.error("Client confirmation email failed:", error.message);
+    clientConfirmationStatus = "Failed";
+  }
+
+  // Update the client confirmation email status
+  try {
+    submission = await updateSubmission(submission.id, {
+      emailStatus: {
+        clientConfirmation: clientConfirmationStatus,
+      },
+    });
+  } catch (error) {
+    console.error("Failed to update confirmation status:", error.message);
+  }
+
   // Generate AI triage independently of submission storage
   let triageUpdates;
 
@@ -99,6 +126,32 @@ router.post("/", async (req, res) => {
     );
   } catch (error) {
     console.error("Failed to update AI triage results:", error.message);
+  }
+
+  // Send the Practice Lead notification email
+  let practiceLeadNotificationStatus;
+
+  try {
+    await sendPracticeLeadNotification({
+      ...submission,
+      ...triageUpdates,
+    });
+
+    practiceLeadNotificationStatus = "Sent";
+  } catch (error) {
+    console.error("Practice Lead notification failed:", error.message);
+    practiceLeadNotificationStatus = "Failed";
+  }
+
+  // Update the Practice Lead notification status
+  try {
+    submission = await updateSubmission(submission.id, {
+      emailStatus: {
+        practiceLeadNotification: practiceLeadNotificationStatus,
+      },
+    });
+  } catch (error) {
+    console.error("Failed to update notification status:", error.message);
   }
 
   // Confirm that the client's submission has been received

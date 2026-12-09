@@ -1,8 +1,8 @@
-
 const express = require("express");
 
 const {
   saveSubmission,
+  updateSubmission,
 } = require("../services/submissionService");
 
 const {
@@ -41,6 +41,7 @@ router.post("/", async (req, res) => {
     });
   }
 
+  // Validate optional company field
   if (company != null && typeof company !== "string") {
     return res.status(400).json({
       success: false,
@@ -48,6 +49,7 @@ router.post("/", async (req, res) => {
     });
   }
 
+  // Prepare validated submission data
   const formData = {
     name: name.trim(),
     email: email.trim(),
@@ -56,40 +58,55 @@ router.post("/", async (req, res) => {
     description: description.trim(),
   };
 
-  // Generate AI triage
-  let aiAnalysis;
+  // Save the submission before performing AI triage
+  let submission;
 
   try {
-    aiAnalysis = await analyzeSubmission(formData);
+    submission = await saveSubmission(formData);
   } catch (error) {
-    console.error("AI triage failed:", error.message);
-
-    return res.status(503).json({
-      success: false,
-      message: "AI analysis is temporarily unavailable. Please try again.",
-    });
-  }
-
-  // Save the submission and its AI analysis
-  try {
-    const submission = await saveSubmission({
-      ...formData,
-      aiAnalysis,
-    });
-
-    return res.status(201).json({
-      success: true,
-      message: "Your intake form was submitted successfully.",
-      submissionId: submission.id,
-    });
-  } catch (error) {
-    console.error("Failed to save intake submission:", error);
+    console.error("Failed to save intake submission:", error.message);
 
     return res.status(500).json({
       success: false,
       message: "Unable to save your submission. Please try again.",
     });
   }
+
+  // Generate AI triage independently of submission storage
+  let triageUpdates;
+
+  try {
+    const aiAnalysis = await analyzeSubmission(formData);
+
+    triageUpdates = {
+      aiAnalysis,
+      triageStatus: "Completed",
+    };
+  } catch (error) {
+    console.error("AI triage failed:", error.message);
+
+    triageUpdates = {
+      aiAnalysis: null,
+      triageStatus: "Failed",
+    };
+  }
+
+  // Update the saved submission with the triage results
+  try {
+    submission = await updateSubmission(
+      submission.id,
+      triageUpdates
+    );
+  } catch (error) {
+    console.error("Failed to update AI triage results:", error.message);
+  }
+
+  // Confirm that the client's submission has been received
+  return res.status(201).json({
+    success: true,
+    message: "Your intake form was submitted successfully.",
+    submissionId: submission.id,
+  });
 });
 
 module.exports = router;

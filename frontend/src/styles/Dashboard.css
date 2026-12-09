@@ -941,3 +941,165 @@
   font-size: 12px;
   line-height: 1.5;
 }
+
+/* Centralized communications page */
+.dashboard-communications-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+/* Communication summary cards */
+.dashboard-communication-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.dashboard-communication-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.dashboard-communication-stat p {
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dashboard-communication-stat strong {
+  color: #172b46;
+  font-size: 30px;
+  line-height: 1.2;
+}
+
+.dashboard-communication-stat span {
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.dashboard-communication-stat .communication-stat-sent {
+  color: #166534;
+}
+
+.dashboard-communication-stat .communication-stat-pending {
+  color: #92400e;
+}
+
+.dashboard-communication-stat .communication-stat-unknown {
+  color: #b91c1c;
+}
+
+/* Centralized communication history panel */
+.dashboard-communications-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+}
+
+.dashboard-communications-title h3 {
+  margin: 0 0 6px;
+  color: #1e293b;
+  font-size: 18px;
+}
+
+.dashboard-communications-title p {
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Communication search and filtering */
+.dashboard-communication-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+}
+
+.dashboard-communication-filters > div {
+  min-width: 0;
+}
+
+.dashboard-communication-filters button {
+  margin: 0;
+  white-space: nowrap;
+}
+
+/* Associated client information */
+.dashboard-communication-client {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #f8fafc;
+}
+
+.dashboard-communication-client strong {
+  color: #334155;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-communication-client span {
+  color: #64748b;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* Associated submission navigation */
+.dashboard-communication-link {
+  display: inline-block;
+  margin-top: 14px;
+  color: #3869a8;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.dashboard-communication-link:hover {
+  text-decoration: underline;
+}
+
+/* Responsive communications layout */
+@media (max-width: 1100px) {
+  .dashboard-communication-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 850px) {
+  .dashboard-communication-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-communication-filters button {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 600px) {
+  .dashboard-communication-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-communications-content {
+    padding: 16px;
+  }
+
+  .dashboard-communication-stat {
+    padding: 16px;
+  }
+}

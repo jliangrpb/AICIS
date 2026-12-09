@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
-import { getSubmissions } from "../services/submissionApi";
+
+import {
+  getSubmissions,
+  getSubmissionById,
+} from "../services/submissionApi";
+
+import SubmissionDetails from "../components/dashboard/SubmissionDetails";
 
 // Display and manage client intake submissions
 function DashboardSubmissions() {
@@ -7,6 +13,15 @@ function DashboardSubmissions() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
+
+  const [search, setSearch] = useState("");
+  const [priorityFilter, setPriorityFilter] = useState("All");
+  const [statusFilter, setStatusFilter] = useState("All");
+
+  const [selectedId, setSelectedId] = useState(null);
+  const [selectedSubmission, setSelectedSubmission] = useState(null);
+  const [detailsLoading, setDetailsLoading] = useState(false);
+  const [detailsError, setDetailsError] = useState("");
 
   // Retrieve all client intake submissions
   useEffect(() => {
@@ -40,123 +55,376 @@ function DashboardSubmissions() {
     };
   }, [refreshKey]);
 
+  // Retrieve the selected submission from the backend
+  useEffect(() => {
+    if (!selectedId) {
+      return;
+    }
+
+    let active = true;
+
+    async function loadSubmissionDetails() {
+      setDetailsLoading(true);
+      setDetailsError("");
+      setSelectedSubmission(null);
+
+      try {
+        const data = await getSubmissionById(selectedId);
+
+        if (active) {
+          setSelectedSubmission(data);
+        }
+      } catch (err) {
+        if (active) {
+          setDetailsError(err.message);
+        }
+      } finally {
+        if (active) {
+          setDetailsLoading(false);
+        }
+      }
+    }
+
+    loadSubmissionDetails();
+
+    return () => {
+      active = false;
+    };
+  }, [selectedId, refreshKey]);
+
+  // Filter submissions using search and selected criteria
+  const filteredSubmissions = submissions.filter((submission) => {
+    const searchTerm = search.trim().toLowerCase();
+
+    const searchableText = [
+      submission.name,
+      submission.company,
+      submission.email,
+      submission.service,
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+
+    const matchesSearch = searchableText.includes(searchTerm);
+
+    const priority =
+      submission.aiAnalysis?.priority || "Unassigned";
+
+    const matchesPriority =
+      priorityFilter === "All" || priority === priorityFilter;
+
+    const matchesStatus =
+      statusFilter === "All" ||
+      submission.status === statusFilter;
+
+    return matchesSearch && matchesPriority && matchesStatus;
+  });
+
+  // Synchronize the table after a submission is updated
+  function handleSubmissionUpdate(updatedSubmission) {
+    setSubmissions((previous) =>
+      previous.map((submission) =>
+        submission.id === updatedSubmission.id
+          ? updatedSubmission
+          : submission
+      )
+    );
+
+    setSelectedSubmission((previous) =>
+      previous?.id === updatedSubmission.id
+        ? updatedSubmission
+        : previous
+    );
+  }
+
+  // Close the selected submission details
+  function handleCloseDetails() {
+    setSelectedId(null);
+    setSelectedSubmission(null);
+    setDetailsLoading(false);
+    setDetailsError("");
+  }
+
+  // Refresh the submission list and selected details
+  function handleRefresh() {
+    setRefreshKey((previous) => previous + 1);
+  }
+
+  // Reset all submission filters
+  function handleClearFilters() {
+    setSearch("");
+    setPriorityFilter("All");
+    setStatusFilter("All");
+  }
+
   return (
     <section className="dashboard-page">
       <div className="dashboard-page-heading">
         <h2>Intake Requests</h2>
+
         <p>
           Review client submissions, AI-generated analysis,
           and inquiry statuses.
         </p>
       </div>
 
-      <section className="dashboard-panel">
-        <div className="dashboard-panel-heading">
-          <div>
-            <h3>All Intake Requests</h3>
-
-            <p className="dashboard-result-count">
-              {loading || error
-                ? "Submission records"
-                : `${submissions.length} total submissions`}
-            </p>
-          </div>
-
-          <button
-            className="dashboard-secondary-button"
-            onClick={() =>
-              setRefreshKey((previous) => previous + 1)
-            }
-            disabled={loading}
+      {/* Submission search and filtering controls */}
+      <section className="dashboard-panel dashboard-filters">
+        <div className="dashboard-filter-search">
+          <label
+            className="dashboard-field-label"
+            htmlFor="submission-search"
           >
-            {loading ? "Refreshing..." : "Refresh"}
-          </button>
+            Search Inquiries
+          </label>
+
+          <input
+            id="submission-search"
+            className="dashboard-field"
+            type="search"
+            placeholder="Search client, company, email or service..."
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
         </div>
 
-        {loading ? (
-          <div className="dashboard-empty-state">
-            <h4>Loading intake requests...</h4>
-            <p>Retrieving submission data from the backend.</p>
-          </div>
-        ) : error ? (
-          <div className="dashboard-empty-state">
-            <h4>Unable to load intake requests</h4>
-            <p>{error}</p>
+        <div>
+          <label
+            className="dashboard-field-label"
+            htmlFor="priority-filter"
+          >
+            Priority
+          </label>
+
+          <select
+            id="priority-filter"
+            className="dashboard-field"
+            value={priorityFilter}
+            onChange={(event) =>
+              setPriorityFilter(event.target.value)
+            }
+          >
+            <option value="All">All Priorities</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+            <option value="Unassigned">Unassigned</option>
+          </select>
+        </div>
+
+        <div>
+          <label
+            className="dashboard-field-label"
+            htmlFor="status-filter"
+          >
+            Status
+          </label>
+
+          <select
+            id="status-filter"
+            className="dashboard-field"
+            value={statusFilter}
+            onChange={(event) =>
+              setStatusFilter(event.target.value)
+            }
+          >
+            <option value="All">All Statuses</option>
+            <option value="New">New</option>
+            <option value="Reviewed">Reviewed</option>
+            <option value="Contacted">Contacted</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </div>
+
+        <button
+          className="dashboard-secondary-button"
+          onClick={handleClearFilters}
+        >
+          Clear Filters
+        </button>
+      </section>
+
+      <div
+        className={`dashboard-submission-workspace ${
+          selectedId ? "has-selection" : ""
+        }`}
+      >
+        {/* Client submission list */}
+        <section className="dashboard-panel">
+          <div className="dashboard-panel-heading">
+            <div>
+              <h3>All Intake Requests</h3>
+
+              <p className="dashboard-result-count">
+                {loading || error
+                  ? "Submission records"
+                  : `${filteredSubmissions.length} of ${submissions.length} submissions`}
+              </p>
+            </div>
 
             <button
-              className="dashboard-primary-button"
-              onClick={() =>
-                setRefreshKey((previous) => previous + 1)
-              }
+              className="dashboard-secondary-button"
+              onClick={handleRefresh}
+              disabled={loading}
             >
-              Try Again
+              {loading ? "Refreshing..." : "Refresh"}
             </button>
           </div>
-        ) : submissions.length === 0 ? (
-          <div className="dashboard-empty-state">
-            <h4>No intake requests found</h4>
-            <p>New client submissions will appear here.</p>
-          </div>
-        ) : (
-          <div className="dashboard-table-wrapper">
-            <table className="dashboard-table">
-              <thead>
-                <tr>
-                  <th>Client</th>
-                  <th>Service</th>
-                  <th>Priority</th>
-                  <th>Status</th>
-                  <th>Submitted</th>
-                </tr>
-              </thead>
 
-              <tbody>
-                {submissions.map((submission) => (
-                  <tr key={submission.id}>
-                    <td>
-                      <strong>{submission.name}</strong>
+          {loading ? (
+            <div className="dashboard-empty-state">
+              <h4>Loading intake requests...</h4>
+              <p>Retrieving submission data from the backend.</p>
+            </div>
+          ) : error ? (
+            <div className="dashboard-empty-state">
+              <h4>Unable to load intake requests</h4>
+              <p>{error}</p>
 
-                      <span className="dashboard-table-secondary">
-                        {submission.company || "Independent Client"}
-                      </span>
+              <button
+                className="dashboard-primary-button"
+                onClick={handleRefresh}
+              >
+                Try Again
+              </button>
+            </div>
+          ) : filteredSubmissions.length === 0 ? (
+            <div className="dashboard-empty-state">
+              <h4>
+                {submissions.length === 0
+                  ? "No intake requests found"
+                  : "No matching inquiries"}
+              </h4>
 
-                      <span className="dashboard-table-secondary">
-                        {submission.email}
-                      </span>
-                    </td>
-
-                    <td>{submission.service}</td>
-
-                    <td>
-                      <span
-                        className={`dashboard-priority ${(
-                          submission.aiAnalysis?.priority ||
-                          "Unassigned"
-                        ).toLowerCase()}`}
-                      >
-                        {submission.aiAnalysis?.priority ||
-                          "Unassigned"}
-                      </span>
-                    </td>
-
-                    <td>
-                      <span className="dashboard-status">
-                        {submission.status}
-                      </span>
-                    </td>
-
-                    <td>
-                      {new Date(
-                        submission.submittedAt
-                      ).toLocaleDateString()}
-                    </td>
+              <p>
+                {submissions.length === 0
+                  ? "New client submissions will appear here."
+                  : "Try adjusting your search or filters."}
+              </p>
+            </div>
+          ) : (
+            <div className="dashboard-table-wrapper">
+              <table className="dashboard-table">
+                <thead>
+                  <tr>
+                    <th>Client</th>
+                    <th>Service</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Submitted</th>
+                    <th>Action</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+
+                <tbody>
+                  {filteredSubmissions.map((submission) => (
+                    <tr
+                      key={submission.id}
+                      className={
+                        selectedId === submission.id
+                          ? "dashboard-selected-row"
+                          : ""
+                      }
+                    >
+                      <td>
+                        <strong>{submission.name}</strong>
+
+                        <span className="dashboard-table-secondary">
+                          {submission.company || "Independent Client"}
+                        </span>
+
+                        <span className="dashboard-table-secondary">
+                          {submission.email}
+                        </span>
+                      </td>
+
+                      <td>{submission.service}</td>
+
+                      <td>
+                        <span
+                          className={`dashboard-priority ${(
+                            submission.aiAnalysis?.priority ||
+                            "Unassigned"
+                          ).toLowerCase()}`}
+                        >
+                          {submission.aiAnalysis?.priority ||
+                            "Unassigned"}
+                        </span>
+                      </td>
+
+                      <td>
+                        <span className="dashboard-status">
+                          {submission.status}
+                        </span>
+                      </td>
+
+                      <td>
+                        {new Date(
+                          submission.submittedAt
+                        ).toLocaleDateString()}
+                      </td>
+
+                      <td>
+                        <button
+                          className="dashboard-view-button"
+                          onClick={() =>
+                            setSelectedId(submission.id)
+                          }
+                          aria-label={`View details for ${submission.name}`}
+                        >
+                          View
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+
+        {/* Selected client submission details */}
+        {selectedId && (
+          <>
+            {detailsLoading ? (
+              <section className="dashboard-panel">
+                <div className="dashboard-empty-state">
+                  <h4>Loading submission details...</h4>
+                </div>
+              </section>
+            ) : detailsError ? (
+              <section className="dashboard-panel">
+                <div className="dashboard-empty-state">
+                  <h4>Unable to load submission details</h4>
+                  <p>{detailsError}</p>
+
+                  <button
+                    className="dashboard-primary-button"
+                    onClick={handleRefresh}
+                  >
+                    Try Again
+                  </button>
+
+                  <button
+                    className="dashboard-secondary-button"
+                    onClick={handleCloseDetails}
+                  >
+                    Close
+                  </button>
+                </div>
+              </section>
+            ) : selectedSubmission?.id === selectedId ? (
+              <SubmissionDetails
+                key={`${selectedSubmission.id}-${refreshKey}`}
+                submission={selectedSubmission}
+                onUpdate={handleSubmissionUpdate}
+                onClose={handleCloseDetails}
+              />
+            ) : null}
+          </>
         )}
-      </section>
+      </div>
     </section>
   );
 }

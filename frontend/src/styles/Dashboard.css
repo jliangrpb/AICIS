@@ -351,7 +351,6 @@
     }
 }
 
-
 /* Dashboard panel navigation */
 .dashboard-panel-heading {
   display: flex;
@@ -506,4 +505,219 @@
 .dashboard-secondary-button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+/* Submission search and filtering controls */
+.dashboard-filters {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.dashboard-filter-search {
+  flex: 1;
+  min-width: 220px;
+}
+
+.dashboard-field-label {
+  display: block;
+  margin-bottom: 6px;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dashboard-field {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 12px;
+  box-sizing: border-box;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #334155;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.dashboard-field:focus {
+  outline: 2px solid #3869a8;
+  outline-offset: 1px;
+}
+
+/* Submission management workspace */
+.dashboard-submission-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.dashboard-submission-workspace.has-selection {
+  grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr);
+}
+
+.dashboard-submission-workspace > .dashboard-panel {
+  min-width: 0;
+}
+
+.dashboard-selected-row td {
+  background: #e8eff9;
+}
+
+/* Individual submission action buttons */
+.dashboard-view-button {
+  padding: 6px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #3869a8;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dashboard-view-button:hover {
+  background: #e8eff9;
+  border-color: #3869a8;
+}
+
+/* Submission details layout */
+.dashboard-details-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 20px;
+}
+
+.dashboard-detail-section {
+  padding-bottom: 20px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.dashboard-detail-section:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.dashboard-detail-section h4,
+.dashboard-analysis-panel h4 {
+  margin: 0 0 14px;
+  color: #1e293b;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.dashboard-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+}
+
+.dashboard-detail-grid dt {
+  margin-bottom: 4px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.dashboard-detail-grid dd {
+  margin: 0;
+  color: #334155;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-description {
+  color: #334155;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* AI-generated submission analysis */
+.dashboard-analysis-panel {
+  padding: 16px;
+  border: 1px solid #dbe5f1;
+  border-radius: 8px;
+  background: #f1f5f9;
+}
+
+.dashboard-analysis-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.dashboard-analysis-panel h5 {
+  margin: 16px 0 6px;
+  color: #254e86;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dashboard-analysis-panel p {
+  color: #334155;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-analysis-panel .dashboard-ai-disclaimer {
+  margin-top: 16px;
+  color: #64748b;
+  font-size: 11px;
+}
+
+/* Submission status feedback */
+.dashboard-primary-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.dashboard-error-message {
+  margin-top: 12px;
+  color: #b91c1c;
+  font-size: 13px;
+}
+
+.dashboard-success-message {
+  margin-top: 12px;
+  color: #166534;
+  font-size: 13px;
+}
+
+/* Responsive submission management layout */
+@media (max-width: 1250px) {
+  .dashboard-submission-workspace.has-selection {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .dashboard-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .dashboard-filter-search {
+    min-width: 0;
+  }
+
+  .dashboard-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-details-content {
+    padding: 16px;
+  }
 }

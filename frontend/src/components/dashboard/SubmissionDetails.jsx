@@ -1,0 +1,216 @@
+import { useState } from "react";
+import { updateSubmissionStatus } from "../../services/submissionApi";
+
+// Display individual submission details and manage inquiry status
+function SubmissionDetails({ submission, onUpdate, onClose }) {
+  const [status, setStatus] = useState(submission.status);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const validStatuses = [
+    "New",
+    "Reviewed",
+    "Contacted",
+    "Closed",
+  ];
+
+  const analysis = submission.aiAnalysis;
+  const priority = analysis?.priority || "Unassigned";
+
+  // Save the updated submission status
+  async function handleStatusUpdate() {
+    setSaving(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const updatedSubmission = await updateSubmissionStatus(
+        submission.id,
+        status
+      );
+
+      onUpdate(updatedSubmission);
+      setSuccess("Submission status updated successfully.");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <section className="dashboard-panel dashboard-details">
+      <div className="dashboard-panel-heading">
+        <h3>Submission Details</h3>
+
+        <button
+          className="dashboard-secondary-button"
+          onClick={onClose}
+          disabled={saving}
+        >
+          Close
+        </button>
+      </div>
+
+      <div className="dashboard-details-content">
+        {/* Client information */}
+        <div className="dashboard-detail-section">
+          <h4>Client Information</h4>
+
+          <dl className="dashboard-detail-grid">
+            <div>
+              <dt>Full Name</dt>
+              <dd>{submission.name}</dd>
+            </div>
+
+            <div>
+              <dt>Email Address</dt>
+              <dd>{submission.email}</dd>
+            </div>
+
+            <div>
+              <dt>Company</dt>
+              <dd>{submission.company || "Not provided"}</dd>
+            </div>
+
+            <div>
+              <dt>Service</dt>
+              <dd>{submission.service}</dd>
+            </div>
+
+            <div>
+              <dt>Submitted</dt>
+              <dd>
+                {new Date(
+                  submission.submittedAt
+                ).toLocaleString()}
+              </dd>
+            </div>
+
+            <div>
+              <dt>Reference ID</dt>
+              <dd>{submission.id}</dd>
+            </div>
+          </dl>
+        </div>
+
+        {/* Original client inquiry */}
+        <div className="dashboard-detail-section">
+          <h4>Project Description</h4>
+
+          <p className="dashboard-description">
+            {submission.description}
+          </p>
+        </div>
+
+        {/* AI-generated submission analysis */}
+        <div className="dashboard-analysis-panel">
+          <h4>AI-Generated Analysis</h4>
+
+          <div className="dashboard-analysis-meta">
+            <span>Triage: {submission.triageStatus}</span>
+
+            <span
+              className={`dashboard-priority ${priority.toLowerCase()}`}
+            >
+              {priority}
+            </span>
+          </div>
+
+          <h5>Summary</h5>
+
+          <p>
+            {analysis?.summary || "AI analysis unavailable."}
+          </p>
+
+          <h5>Recommended Next Step</h5>
+
+          <p>
+            {analysis?.recommendedNextStep ||
+              "Manually review the client inquiry."}
+          </p>
+
+          <p className="dashboard-ai-disclaimer">
+            AI-generated recommendations require human review.
+          </p>
+        </div>
+
+        {/* Automated email notification statuses */}
+        <div className="dashboard-detail-section">
+          <h4>Email Notifications</h4>
+
+          <dl className="dashboard-detail-grid">
+            <div>
+              <dt>Client Confirmation</dt>
+              <dd>
+                {submission.emailStatus?.clientConfirmation ||
+                  "Pending"}
+              </dd>
+            </div>
+
+            <div>
+              <dt>Practice Lead Notification</dt>
+              <dd>
+                {submission.emailStatus?.practiceLeadNotification ||
+                  "Pending"}
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        {/* Submission status management */}
+        <div className="dashboard-detail-section">
+          <h4>Manage Submission Status</h4>
+
+          <label
+            className="dashboard-field-label"
+            htmlFor="submission-status"
+          >
+            Current Status
+          </label>
+
+          <select
+            id="submission-status"
+            className="dashboard-field"
+            value={status}
+            disabled={saving}
+            onChange={(event) => {
+              setStatus(event.target.value);
+              setSuccess("");
+              setError("");
+            }}
+          >
+            {validStatuses.map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+
+          <button
+            className="dashboard-primary-button"
+            onClick={handleStatusUpdate}
+            disabled={saving || status === submission.status}
+          >
+            {saving ? "Saving..." : "Save Status"}
+          </button>
+
+          {error && (
+            <p className="dashboard-error-message" role="alert">
+              {error}
+            </p>
+          )}
+
+          {success && (
+            <p className="dashboard-success-message" role="status">
+              {success}
+            </p>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default SubmissionDetails;

@@ -297,90 +297,143 @@ async function completeCommunicationAttempt(
 
 // Resolve an uncertain communication attempt after manual review
 async function resolveCommunicationAttempt(
-    id,
-    communicationId,
-    resolutionStatus,
-    resolutionNote
+  id,
+  communicationId,
+  resolutionStatus,
+  resolutionNote
 ) {
-    return queueWrite(async () => {
-        const submissions = await getSubmissions();
+  return queueWrite(async () => {
+    const submissions = await getSubmissions();
 
-        const index = submissions.findIndex(
-            (submission) => submission.id === id
-        );
+    const index = submissions.findIndex(
+      (submission) => submission.id === id
+    );
 
-        if (index === -1) {
-            return null;
-        }
+    if (index === -1) {
+      return null;
+    }
 
-        const submission = submissions[index];
+    const submission = submissions[index];
 
-        const communicationIndex =
-            submission.communicationHistory.findIndex(
-                (communication) =>
-                    communication.id === communicationId
-            );
+    const communicationIndex =
+      submission.communicationHistory.findIndex(
+        (communication) =>
+          communication.id === communicationId
+      );
 
-        if (communicationIndex === -1) {
-            return null;
-        }
+    if (communicationIndex === -1) {
+      return null;
+    }
 
-        const existingCommunication =
-            submission.communicationHistory[communicationIndex];
+    const existingCommunication =
+      submission.communicationHistory[communicationIndex];
 
-        // Only uncertain communication attempts can be resolved
-        if (existingCommunication.status !== "Unknown") {
-            return {
-                conflict: true,
-                communication: existingCommunication,
-            };
-        }
+    // Only uncertain communication attempts can be resolved
+    if (existingCommunication.status !== "Unknown") {
+      return {
+        conflict: true,
+        communication: existingCommunication,
+      };
+    }
 
-        const timestamp = new Date().toISOString();
+    const timestamp = new Date().toISOString();
 
-        // Preserve the original communication and failure information
-        const resolvedCommunication = {
-            ...existingCommunication,
-            status: resolutionStatus,
-            resolution: {
-                previousStatus: existingCommunication.status,
-                resolvedStatus: resolutionStatus,
-                note: resolutionNote,
-                resolvedAt: timestamp,
-            },
+    // Preserve the original communication and failure information
+    const resolvedCommunication = {
+      ...existingCommunication,
+      status: resolutionStatus,
+      resolution: {
+        previousStatus: existingCommunication.status,
+        resolvedStatus: resolutionStatus,
+        note: resolutionNote,
+        resolvedAt: timestamp,
+      },
+      updatedAt: timestamp,
+    };
+
+    const communicationHistory = [
+      ...submission.communicationHistory,
+    ];
+
+    communicationHistory[communicationIndex] =
+      resolvedCommunication;
+
+    const updatedSubmission = {
+      ...submission,
+      communicationHistory,
+      updatedAt: timestamp,
+    };
+
+    submissions[index] = updatedSubmission;
+
+    await writeSubmissions(submissions);
+
+    return {
+      submission: updatedSubmission,
+      communication: resolvedCommunication,
+    };
+  });
+}
+
+// Recover interrupted communication attempts during server startup
+async function recoverPendingCommunications() {
+  return queueWrite(async () => {
+    const submissions = await getSubmissions();
+    const timestamp = new Date().toISOString();
+    let recoveredCount = 0;
+
+    const updatedSubmissions = submissions.map((submission) => {
+      let hasRecoveredCommunication = false;
+
+      // Identify communication attempts interrupted by a shutdown
+      const communicationHistory = submission.communicationHistory.map(
+        (communication) => {
+          if (communication.status !== "Pending") {
+            return communication;
+          }
+
+          recoveredCount++;
+          hasRecoveredCommunication = true;
+
+          // Preserve the communication without assuming its outcome
+          return {
+            ...communication,
+            status: "Unknown",
+            errorMessage:
+              "The previous server process ended before email acceptance could be confirmed.",
             updatedAt: timestamp,
-        };
+          };
+        }
+      );
 
-        const communicationHistory = [
-            ...submission.communicationHistory,
-        ];
+      // Preserve submissions without interrupted communications
+      if (!hasRecoveredCommunication) {
+        return submission;
+      }
 
-        communicationHistory[communicationIndex] =
-            resolvedCommunication;
-
-        const updatedSubmission = {
-            ...submission,
-            communicationHistory,
-            updatedAt: timestamp,
-        };
-
-        submissions[index] = updatedSubmission;
-
-        await writeSubmissions(submissions);
-
-        return {
-            submission: updatedSubmission,
-            communication: resolvedCommunication,
-        };
+      return {
+        ...submission,
+        communicationHistory,
+        updatedAt: timestamp,
+      };
     });
+
+    // Only update persistent storage when recovery is necessary
+    if (recoveredCount > 0) {
+      await writeSubmissions(updatedSubmissions);
+    }
+
+    return recoveredCount;
+  });
 }
 
 module.exports = {
-    saveSubmission,
-    getSubmissions,
-    getSubmissionById,
-    updateSubmission,
-    createCommunicationAttempt,
-    completeCommunicationAttempt,
-    resolveCommunicationAttempt,
+  saveSubmission,
+  getSubmissions,
+  getSubmissionById,
+  updateSubmission,
+  createCommunicationAttempt,
+  completeCommunicationAttempt,
+  resolveCommunicationAttempt,
+  recoverPendingCommunications,
 };

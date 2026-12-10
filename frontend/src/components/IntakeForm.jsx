@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { formatService } from "../utils/formatService";
 
 // Define the stages of the client intake process
 const intakeSteps = [
@@ -498,11 +499,7 @@ function IntakeForm() {
             <dl className="intake-review-fields">
               <div className="intake-review-field">
                 <dt>Service interest</dt>
-                <dd>
-                  {formData.service === "Other"
-                    ? "Other / Not Sure"
-                    : formData.service}
-                </dd>
+                <dd>{formatService(formData.service)}</dd>
               </div>
 
               <div className="intake-review-field">

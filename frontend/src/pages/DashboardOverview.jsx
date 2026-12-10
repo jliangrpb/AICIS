@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getSubmissions } from "../services/submissionApi";
+import { formatService } from "../utils/formatService";
 
 // Display the Practice Lead overview and submission statistics
 function DashboardOverview() {
@@ -155,7 +156,7 @@ function DashboardOverview() {
                       </span>
                     </td>
 
-                    <td>{submission.service}</td>
+                    <td>{formatService(submission.service)}</td>
 
                     <td>
                       <span

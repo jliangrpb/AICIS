@@ -1,5 +1,6 @@
 import IntakeForm from "../components/IntakeForm";
 import "../styles/Intake.css";
+import deltamineLogo from "../assets/deltamine-logo.png";
 
 // Render the client-facing intake page
 function IntakePage() {
@@ -9,22 +10,15 @@ function IntakePage() {
             <header className="intake-header">
                 <div className="intake-header-content">
                     <div className="intake-brand">
-                        <div
-                            className="intake-brand-mark"
-                            aria-hidden="true"
-                        >
-                            D
-                        </div>
+                        <img
+                            src={deltamineLogo}
+                            alt="Deltamine"
+                            className="intake-brand-logo"
+                        />
 
-                        <div>
-                            <p className="intake-brand-name">
-                                Deltamine
-                            </p>
-
-                            <p className="intake-brand-description">
-                                Client Engagement
-                            </p>
-                        </div>
+                        <p className="intake-brand-description">
+                            Client Engagement
+                        </p>
                     </div>
 
                     <span className="intake-header-label">

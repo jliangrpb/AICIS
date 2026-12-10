@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import useDashboardOperation from "../../context/useDashboardOperation";
+import deltamineLogo from "../../assets/deltamine-logo.png";
 
 // Display the Practice Lead dashboard header
 function DashboardHeader() {
@@ -7,12 +8,16 @@ function DashboardHeader() {
     const { isOperationActive } = useDashboardOperation();
     return (
         <header className="dashboard-header">
+            {/* Display Deltamine branding and workspace identity */}
             <div className="dashboard-brand">
-                <div className="dashboard-brand-logo">A</div>
+                <img
+                    src={deltamineLogo}
+                    alt="Deltamine"
+                    className="dashboard-brand-logo"
+                />
 
-                <div>
-                    <h1>AICIS</h1>
-                    <p>Deltamine Practice Workspace</p>
+                <div className="dashboard-brand-identity">
+                    <span>AICIS</span>
                 </div>
             </div>
 

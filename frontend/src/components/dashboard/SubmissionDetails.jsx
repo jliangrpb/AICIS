@@ -3,6 +3,7 @@ import { updateSubmissionStatus } from "../../services/submissionApi";
 import EmailComposer from "./EmailComposer";
 import CommunicationHistory from "./CommunicationHistory";
 import useDashboardOperation from "../../context/useDashboardOperation";
+import { formatService } from "../../utils/formatService";
 
 // Display individual submission details and manage inquiry status
 function SubmissionDetails({ submission, onUpdate, onClose }) {
@@ -133,7 +134,7 @@ function SubmissionDetails({ submission, onUpdate, onClose }) {
 
                         <div>
                             <dt>Service</dt>
-                            <dd>{submission.service}</dd>
+                            <dd>{formatService(submission.service)}</dd>
                         </div>
 
                         <div>

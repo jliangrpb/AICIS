@@ -6,6 +6,7 @@ import {
 } from "../services/submissionApi";
 import SubmissionDetails from "../components/dashboard/SubmissionDetails";
 import useDashboardOperation from "../context/useDashboardOperation";
+import { formatService } from "../utils/formatService";
 
 // Display and manage client intake submissions
 function DashboardSubmissions() {
@@ -360,7 +361,7 @@ function DashboardSubmissions() {
                                                 </span>
                                             </td>
 
-                                            <td>{submission.service}</td>
+                                            <td>{formatService(submission.service)}</td>
 
                                             <td>
                                                 <span

@@ -1,0 +1,819 @@
+/* Client intake page layout */
+.intake-page {
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    background: #f4f6f9;
+    color: #1e293b;
+    font-family: Arial, sans-serif;
+    text-align: left;
+    color-scheme: light;
+    line-height: 1.5;
+    letter-spacing: normal;
+}
+
+.intake-page *,
+.intake-page *::before,
+.intake-page *::after {
+    box-sizing: border-box;
+}
+
+/* Client intake header */
+.intake-header {
+    background: #172b46;
+    color: #ffffff;
+    padding: 18px 32px;
+}
+
+.intake-header-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+/* Deltamine branding */
+.intake-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.intake-brand-mark {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #3869a8;
+    color: #ffffff;
+    border-radius: 8px;
+    font-size: 24px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.intake-brand-name {
+    margin: 0;
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.intake-brand-description {
+    margin: 2px 0 0;
+    color: #cbd5e1;
+    font-size: 12px;
+}
+
+.intake-header-label {
+    color: #cbd5e1;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+/* Main intake content */
+.intake-main {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 40px 24px;
+    flex: 1;
+}
+
+/* Intake page introduction */
+.intake-introduction {
+    max-width: 660px;
+    margin: 0 auto 28px;
+    text-align: center;
+}
+
+.intake-eyebrow {
+    margin: 0 0 12px;
+    color: #3869a8;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.intake-introduction h1 {
+    margin: 0 0 14px;
+    color: #172b46;
+    font-family: inherit;
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.intake-introduction-description {
+    margin: 0;
+    color: #64748b;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+/* Client intake form card */
+.intake-card {
+    width: 100%;
+    padding: 32px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(23, 43, 70, 0.06);
+}
+
+/* Intake progress indicator */
+.intake-progress {
+    display: flex;
+    align-items: flex-start;
+    list-style: none;
+    margin: 0 0 24px;
+    padding: 0 0 24px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.intake-progress-step {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+}
+
+/* Connect the progress indicator stages */
+.intake-progress-step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 18px;
+    left: calc(50% + 24px);
+    width: calc(100% - 48px);
+    height: 2px;
+    background: #e2e8f0;
+}
+
+.intake-progress-step.completed::after {
+    background: #3869a8;
+}
+
+/* Progress indicator circles */
+.intake-step-circle {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.intake-progress-step.active .intake-step-circle,
+.intake-progress-step.completed .intake-step-circle {
+    background: #3869a8;
+    color: #ffffff;
+}
+
+/* Progress indicator labels */
+.intake-step-label {
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.intake-progress-step.active .intake-step-label {
+    color: #172b46;
+    font-weight: 700;
+}
+
+.intake-progress-step.completed .intake-step-label {
+    color: #3869a8;
+}
+
+/* Client intake form layout */
+.intake-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Accessible intake section focus */
+.intake-section-heading h2:focus,
+.intake-confirmation-heading h2:focus {
+    outline: 2px solid #3869a8;
+    outline-offset: 4px;
+    border-radius: 2px;
+}
+
+/* Intake section headings */
+.intake-section-heading {
+    margin-bottom: 4px;
+}
+
+.intake-step-count {
+    margin: 0 0 8px;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.intake-section-heading h2 {
+    margin: 0 0 8px;
+    color: #172b46;
+    font-family: inherit;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.intake-section-description {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Client intake form fields */
+.intake-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.intake-field label {
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.intake-required {
+    color: #b91c1c;
+}
+
+.intake-optional {
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+/* Client intake form controls */
+.intake-field input,
+.intake-field select,
+.intake-field textarea {
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 14px;
+    background: #ffffff;
+    color: #1e293b;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.5;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.intake-field input::placeholder,
+.intake-field textarea::placeholder {
+    color: #64748b;
+}
+
+.intake-field textarea {
+    min-height: 140px;
+    resize: vertical;
+}
+
+.intake-field select {
+    cursor: pointer;
+}
+
+/* Form control interaction states */
+.intake-field input:hover,
+.intake-field select:hover,
+.intake-field textarea:hover {
+    border-color: #94a3b8;
+}
+
+.intake-field input:focus,
+.intake-field select:focus,
+.intake-field textarea:focus {
+    outline: none;
+    border-color: #3869a8;
+    box-shadow: 0 0 0 3px rgba(56, 105, 168, 0.15);
+}
+
+/* Sensitive information guidance */
+.intake-privacy-guidance {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.intake-privacy-icon {
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+/* Required field information */
+.intake-field-note {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* Form navigation layout */
+.intake-form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 20px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.intake-form-actions .intake-button-primary {
+    margin-left: auto;
+}
+
+/* Shared intake button styles */
+.intake-button {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px 20px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+/* Primary navigation buttons */
+.intake-button-primary {
+    background: #3869a8;
+    color: #ffffff;
+}
+
+.intake-button-primary:hover:not(:disabled) {
+    background: #2d568c;
+}
+
+/* Secondary navigation buttons */
+.intake-button-secondary {
+    background: #ffffff;
+    color: #334155;
+    border-color: #cbd5e1;
+}
+
+.intake-button-secondary:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+}
+
+/* Button interaction states */
+.intake-button:focus-visible {
+    outline: 3px solid #3869a8;
+    outline-offset: 3px;
+}
+
+.intake-button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* Inquiry review sections */
+.intake-review-section {
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+/* Inquiry review section headings */
+.intake-review-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.intake-review-header h3 {
+    margin: 0;
+    color: #172b46;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+/* Inquiry review edit controls */
+.intake-edit-button {
+    padding: 6px 10px;
+    background: transparent;
+    color: #3869a8;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.intake-edit-button:hover:not(:disabled) {
+    background: #eff6ff;
+}
+
+.intake-edit-button:focus-visible {
+    outline: 2px solid #3869a8;
+    outline-offset: 2px;
+}
+
+.intake-edit-button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* Inquiry review field layout */
+.intake-review-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 0;
+}
+
+.intake-review-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.intake-review-field dt {
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.intake-review-field dd {
+    margin: 0;
+    color: #334155;
+    font-size: 14px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* AI-assisted review notice */
+.intake-ai-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    border-radius: 8px;
+}
+
+.intake-notice-icon {
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 1.5px solid #3869a8;
+    border-radius: 50%;
+    color: #3869a8;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.intake-ai-notice h3 {
+    margin: 0 0 4px;
+    color: #172b46;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.intake-ai-notice p {
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* Separate transparency notice paragraphs */
+.intake-ai-notice p+p {
+    margin-top: 8px;
+}
+
+/* Submission loading feedback */
+.intake-loading-notice {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    border-radius: 8px;
+    color: #334155;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.intake-loading-spinner {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    border: 2px solid #bfdbfe;
+    border-top-color: #3869a8;
+    border-radius: 50%;
+    animation: intake-spin 0.8s linear infinite;
+}
+
+@keyframes intake-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Submission feedback */
+.intake-submission-status {
+    padding: 14px 16px;
+    border: 1px solid;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.intake-submission-status.error {
+    background: #fef2f2;
+    color: #b91c1c;
+    border-color: #fecaca;
+}
+
+/* Successful inquiry confirmation */
+.intake-confirmation {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding: 40px 32px;
+}
+
+.intake-confirmation-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    text-align: center;
+}
+
+/* Successful submission indicator */
+.intake-confirmation-icon {
+    width: 72px;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #dcfce7;
+    color: #15803d;
+    border-radius: 50%;
+    font-size: 34px;
+    font-weight: 700;
+}
+
+.intake-confirmation-heading h2 {
+    margin: 0;
+    color: #172b46;
+    font-family: inherit;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.intake-confirmation-heading p {
+    max-width: 440px;
+    color: #64748b;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* Post-submission next steps */
+.intake-next-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-top: 24px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.intake-next-steps h3 {
+    margin: 0;
+    color: #172b46;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.intake-next-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.intake-next-step-number {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: #eff6ff;
+    color: #3869a8;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.intake-next-step h4 {
+    margin: 0 0 4px;
+    color: #172b46;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.intake-next-step p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Confirmation screen actions */
+.intake-confirmation-actions {
+    padding-top: 24px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.intake-confirmation-actions .intake-button {
+    width: 100%;
+}
+
+/* AI transparency statement */
+.intake-trust-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 24px 0 0;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.intake-trust-icon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+/* Client intake footer */
+.intake-footer {
+    padding: 20px 24px;
+    border-top: 1px solid #e2e8f0;
+    color: #64748b;
+    font-size: 12px;
+    text-align: center;
+}
+
+.intake-footer p {
+    margin: 0;
+}
+
+/* Responsive intake page layout */
+@media (max-width: 600px) {
+    .intake-header {
+        padding: 16px 20px;
+    }
+
+    .intake-header-label {
+        display: none;
+    }
+
+    .intake-main {
+        padding: 28px 16px;
+    }
+
+    .intake-introduction {
+        margin-bottom: 24px;
+    }
+
+    .intake-introduction h1 {
+        font-size: 28px;
+    }
+
+    .intake-introduction-description {
+        font-size: 14px;
+    }
+
+    .intake-card {
+        padding: 24px 20px;
+        border-radius: 12px;
+    }
+
+    .intake-section-heading h2 {
+        font-size: 22px;
+    }
+
+    .intake-step-label {
+        font-size: 11px;
+    }
+
+    .intake-field input,
+    .intake-field select,
+    .intake-field textarea {
+        font-size: 16px;
+    }
+}
+
+/* Small mobile screen adjustments */
+@media (max-width: 380px) {
+    .intake-card {
+        padding: 20px 16px;
+    }
+
+    .intake-step-circle {
+        width: 32px;
+        height: 32px;
+    }
+
+    .intake-progress-step:not(:last-child)::after {
+        top: 15px;
+        left: calc(50% + 20px);
+        width: calc(100% - 40px);
+    }
+
+    .intake-button {
+        padding: 10px 14px;
+    }
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+
+    .intake-field input,
+    .intake-field select,
+    .intake-field textarea,
+    .intake-button {
+        transition: none;
+    }
+}
+
+/* Responsive review and confirmation layouts */
+@media (max-width: 600px) {
+    .intake-review-section {
+        padding: 16px;
+    }
+
+    .intake-confirmation {
+        padding: 28px 20px;
+        gap: 24px;
+    }
+
+    .intake-confirmation-heading h2 {
+        font-size: 24px;
+    }
+
+    .intake-confirmation-icon {
+        width: 60px;
+        height: 60px;
+        font-size: 28px;
+    }
+}
+
+/* Respect reduced motion during submission */
+@media (prefers-reduced-motion: reduce) {
+    .intake-loading-spinner {
+        animation: none;
+    }
+}
